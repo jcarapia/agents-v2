@@ -1,25 +1,32 @@
 import { generateText, type ModelMessage } from "ai";
 import { openai } from "@ai-sdk/openai";
+import { Laminar, getTracer } from "@lmnr-ai/lmnr";
 
 import { tools } from "./tools/index.ts";
 import { SYSTEM_PROMPT } from "./system/prompt.ts";
 
 import type { AgentCallbacks } from "../types.ts";
 
-const MODEL_NAME = "gpt-5-mini";
+Laminar.initialize();
+
+const MODEL_NAME = "gpt-5.6-luna";
 
 export async function runAgent(
-  userMessage: string,
-  conversationHistory: ModelMessage[],
-  callbacks: AgentCallbacks,
+	userMessage: string,
+	conversationHistory: ModelMessage[],
+	callbacks: AgentCallbacks,
 ): Promise<any> {
-  // Filter and check if we need to compact the conversation history before starting
-  const { text } = await generateText({
-    model: openai(MODEL_NAME),
-    prompt: userMessage,
-    system: SYSTEM_PROMPT,
-    tools,
-  });
+	// Filter and check if we need to compact the conversation history before starting
+	const { text } = await generateText({
+		model: openai(MODEL_NAME),
+		prompt: userMessage,
+		system: SYSTEM_PROMPT,
+		tools,
+		experimental_telemetry: {
+			isEnabled: true,
+			tracer: getTracer(),
+		},
+	});
 
-  console.log(text);
+	console.log(text);
 }
